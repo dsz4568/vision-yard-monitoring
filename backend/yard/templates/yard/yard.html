@@ -1,0 +1,39 @@
+{% extends "yard/base.html" %}
+{% load yard_extras %}
+{% block title %}Yard{% endblock %}
+{% block content %}
+<div class="head">
+  <div><h1>YARD MANAGEMENT</h1><div class="sub">Vehicle visits from entry to exit barrier</div></div>
+  {% include "yard/_kpis.html" %}
+</div>
+<form class="filters" method="get">
+  <input name="q" value="{{ q }}" placeholder="Tractor or trailer plate" style="flex:1">
+  <select name="status"><option value="">All statuses</option>
+    {% for v, l in statuses %}<option value="{{ v }}" {% if v == status %}selected{% endif %}>{{ l }}</option>{% endfor %}
+  </select>
+  <button>Search</button>
+</form>
+<div class="card" style="padding:0">
+<table>
+  <tr><th>Entry</th><th>Tractor</th><th>Type</th><th>Trailer in</th><th>Exit</th><th>Trailer out</th><th>Status</th><th style="text-align:right">Duration</th></tr>
+  {% for v in visits %}
+  <tr>
+    <td class="mono">{% if v.entered_at %}{{ v.entered_at|date:"H:i" }} <span class="muted">{{ v.entered_at|date:"d.m" }}</span>{% else %}<span class="muted">-</span>{% endif %}</td>
+    <td><span class="plate">{{ v.plate }}</span></td>
+    <td><span class="tag {% if v.vehicle_type == 'truck' %}blue{% endif %}">{{ v.vehicle_type }}</span></td>
+    <td>{% if v.trailer_in %}<span class="plate">{{ v.trailer_in }}</span>{% endif %}</td>
+    <td class="mono">{% if v.left_at %}{{ v.left_at|date:"H:i" }} <span class="muted">{{ v.left_at|date:"d.m" }}</span>{% endif %}</td>
+    <td>{% if v.trailer_out %}<span class="plate">{{ v.trailer_out }}</span>{% endif %}</td>
+    <td>
+      {% if v.status == 'GHOST_EXIT' %}<span class="tag red">ghost exit</span>
+      {% elif v.status == 'ON_YARD' %}<span class="tag {% if v.overstay %}red{% else %}blue{% endif %}">{% if v.overstay %}on yard &gt;24h{% else %}on yard{% endif %}</span>
+      {% else %}<span class="tag">left</span>{% endif %}
+      {% if v.trailer_in and v.trailer_out and v.trailer_in != v.trailer_out %}<span class="tag amber">trailer swap</span>{% endif %}
+    </td>
+    <td class="mono" style="text-align:right">{{ v.duration|hm }}</td>
+  </tr>
+  {% empty %}<tr><td colspan="8" class="muted">No visits.</td></tr>
+  {% endfor %}
+</table>
+</div>
+{% endblock %}

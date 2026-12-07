@@ -1,0 +1,36 @@
+{% extends "yard/base.html" %}
+{% load yard_extras %}
+{% block title %}Loading sessions{% endblock %}
+{% block content %}
+<div class="head">
+  <div><h1>LOADING SESSIONS</h1><div class="sub">Trailer at ramp · dock door · pallets · turnaround</div></div>
+  {% include "yard/_kpis.html" %}
+</div>
+<form class="filters" method="get">
+  <input name="q" value="{{ q }}" placeholder="Trailer plate or pallet DataMatrix code" style="flex:1">
+  <button>Search</button>
+</form>
+<div class="card" style="padding:0">
+<table>
+  <tr><th>Trailer</th><th>Ramp</th><th style="width:52%">Process</th><th>Pallets</th><th>Loading</th><th>Status</th></tr>
+  {% for s in sessions %}
+  <tr>
+    <td><span class="plate">{{ s.trailer_plate|default:"?" }}</span><div class="muted mono" style="font-size:10px;margin-top:4px">#{{ s.id }}{% if s.visit %} · tractor {{ s.visit.plate }}{% endif %}</div></td>
+    <td><b>{{ s.gate.name }}</b></td>
+    <td>
+      <div class="steps">
+        {% for p in s.timeline %}
+          {% if not forloop.first %}<div class="seg">{% if p.gap %}<span>{{ p.gap|hm }}</span>{% endif %}</div>{% endif %}
+          <div class="step {% if not p.ts %}missing{% endif %}"><i></i><b>{{ p.label }}</b><span>{% if p.ts %}{{ p.ts|date:"H:i" }}{% else %}--:--{% endif %}</span></div>
+        {% endfor %}
+      </div>
+    </td>
+    <td class="mono"><span style="color:var(--green)">↑{{ s.pallets_in }}</span> <span style="color:#93c5fd">↓{{ s.pallets_out }}</span></td>
+    <td class="mono">{{ s.loading_time|hm }}</td>
+    <td>{% if s.is_open %}<span class="tag amber">in progress</span>{% else %}<span class="tag">done</span>{% endif %}</td>
+  </tr>
+  {% empty %}<tr><td colspan="6" class="muted">No sessions.</td></tr>
+  {% endfor %}
+</table>
+</div>
+{% endblock %}

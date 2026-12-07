@@ -1,0 +1,22 @@
+{% extends "yard/base.html" %}
+{% block title %}Edge devices{% endblock %}
+{% block content %}
+<div class="head">
+  <div><h1>EDGE DEVICES</h1><div class="sub">Booth health, software versions and camera status</div></div>
+</div>
+<div class="card" style="padding:0">
+<table>
+  <tr><th>Stand</th><th>Serial</th><th>Gates</th><th>Cameras</th><th>Software</th><th>Last seen</th></tr>
+  {% for s in stands %}
+  <tr>
+    <td><span class="dot-status {% if not s.online %}off{% endif %}"></span><b>{{ s.name }}</b></td>
+    <td class="mono muted">{{ s.serial }}</td>
+    <td>{% for g in s.gates.all %}<span class="tag blue">{{ g.name }}</span> {% endfor %}</td>
+    <td class="mono">{% if s.cameras_total %}<span style="color:{% if s.cameras_ok < s.cameras_total %}var(--red){% else %}var(--green){% endif %}">{{ s.cameras_ok }}/{{ s.cameras_total }}</span>{% else %}{{ s.cameras.count }} configured{% endif %}</td>
+    <td>{% for name, v in s.versions.items %}<span class="tag">{{ name }} <span style="color:var(--violet)">v{{ v }}</span></span> {% empty %}<span class="muted">-</span>{% endfor %}</td>
+    <td class="mono muted">{% if s.last_seen %}{{ s.last_seen|timesince }} ago{% else %}never{% endif %}</td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "yard/base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="head">
+  <div><h1>VISION CENTRAL SYSTEM</h1><div class="sub">Live state of gates, ramps and barriers</div></div>
+  {% include "yard/_kpis.html" %}
+</div>
+{% regroup gates by warehouse as by_wh %}
+{% for wh in by_wh %}
+<section>
+  <div class="label" style="margin-bottom:10px">{{ wh.grouper }}</div>
+  <div class="grid">
+  {% for g in wh.list %}
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span class="tag {% if g.kind == 'BARRIER' %}green{% else %}blue{% endif %}">{{ g.get_kind_display }}</span>
+        <span class="tag {% if g.stand.online %}green{% else %}red{% endif %}">{% if g.stand.online %}online{% else %}offline{% endif %}</span>
+      </div>
+      <div style="font-weight:800;font-style:italic;font-size:17px;margin:8px 0 2px">{{ g.name }}</div>
+      <div class="muted mono" style="font-size:11px">{{ g.stand.name|default:"no stand" }} · {{ g.events_24h }} events / 24h</div>
+      <div style="margin-top:12px;min-height:24px">
+        {% if g.session %}
+          <span class="plate">{{ g.session.trailer_plate|default:"?" }}</span>
+          {% if g.session.loading_started_at and not g.session.loading_ended_at %}<span class="tag amber">loading</span>{% else %}<span class="tag">at ramp</span>{% endif %}
+        {% elif g.kind == 'RAMP' %}<span class="muted" style="font-size:12px">ramp free</span>{% endif %}
+      </div>
+    </div>
+  {% endfor %}
+  </div>
+</section>
+{% endfor %}
+<section>
+  <div class="label" style="margin-bottom:10px">Latest events</div>
+  <div class="card" style="padding:0">
+  <table>
+    <tr><th>Time</th><th>Event</th><th>Location</th><th>Vehicle</th><th>Details</th></tr>
+    {% for e in recent %}
+    <tr>
+      <td class="mono">{{ e.ts|date:"H:i:s" }} <span class="muted">{{ e.ts|date:"d.m" }}</span></td>
+      <td><span class="tag {% if e.kind == 'GATE_OPEN' or e.kind == 'BARRIER_IN' %}green{% elif e.kind == 'GATE_CLOSED' or e.kind == 'BARRIER_OUT' %}red{% else %}blue{% endif %}">{{ e.kind }}</span></td>
+      <td>{{ e.gate.name }}</td>
+      <td>{% if e.plate %}<span class="plate">{{ e.plate }}</span>{% endif %} {% if e.trailer_plate %}<span class="plate">{{ e.trailer_plate }}</span>{% endif %}</td>
+      <td class="muted mono" style="font-size:11px">{% if e.payload.code %}{{ e.payload.direction }} {{ e.payload.code }}{% elif e.payload.confidence %}conf {{ e.payload.confidence|floatformat:2 }}{% endif %}</td>
+    </tr>
+    {% empty %}<tr><td colspan="5" class="muted">No events yet - run the simulator.</td></tr>
+    {% endfor %}
+  </table>
+  </div>
+</section>
+{% endblock %}

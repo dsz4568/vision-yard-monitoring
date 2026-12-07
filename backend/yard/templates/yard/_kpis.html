@@ -1,0 +1,6 @@
+<div class="kpis">
+  <div class="kpi"><span>On yard</span><b>{{ stats.on_yard }}</b></div>
+  <div class="kpi"><span>Trucks</span><b>{{ stats.trucks_on_yard }}</b></div>
+  <div class="kpi {% if stats.overstays %}bad{% endif %}"><span>On yard &gt;24h</span><b>{{ stats.overstays }}</b></div>
+  <div class="kpi {% if stats.ghost_exits_7d %}bad{% endif %}"><span>Ghost exits 7d</span><b>{{ stats.ghost_exits_7d }}</b></div>
+</div>

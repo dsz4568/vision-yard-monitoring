@@ -1,0 +1,29 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Vision{% endblock %} · Vision</title>
+  <link rel="stylesheet" href="{% static 'yard/app.css' %}">
+</head>
+<body>
+<aside>
+  <div class="logo">
+    <svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="#22c55e" stroke-width="2.2">
+      <path d="M4 10V4h6M22 4h6v6M28 22v6h-6M10 28H4v-6"/>
+      <path d="M16 9l7 4v7l-7 4-7-4v-7z" fill="#22c55e22"/>
+    </svg>
+    <div>VISION<small>YARD · DOCK · EDGE</small></div>
+  </div>
+  <nav>
+    <a href="{% url 'overview' %}" class="{% if active == 'overview' %}active{% endif %}">Dashboard</a>
+    <a href="{% url 'yard' %}" class="{% if active == 'yard' %}active{% endif %}">Yard</a>
+    <a href="{% url 'sessions' %}" class="{% if active == 'sessions' %}active{% endif %}">Loading Sessions</a>
+    <a href="{% url 'audit' %}" class="{% if active == 'audit' %}active{% endif %}">Gate Audit</a>
+    <a href="{% url 'devices' %}" class="{% if active == 'devices' %}active{% endif %}">Edge Devices</a>
+    <a href="/admin/">Configuration</a>
+  </nav>
+</aside>
+<main>{% block content %}{% endblock %}</main>
+</body>
+</html>

@@ -1,0 +1,31 @@
+{% extends "yard/base.html" %}
+{% load yard_extras %}
+{% block title %}Gate audit{% endblock %}
+{% block content %}
+<div class="head">
+  <div><h1>GATE ENERGY AUDIT</h1><div class="sub">Dock doors left open without a trailer = heat loss</div></div>
+  <form class="filters" method="get" style="margin:0">
+    <select name="hours" onchange="this.form.submit()">
+      <option value="24" {% if hours == 24 %}selected{% endif %}>Last 24 h</option>
+      <option value="72" {% if hours == 72 %}selected{% endif %}>Last 3 days</option>
+      <option value="168" {% if hours == 168 %}selected{% endif %}>Last 7 days</option>
+    </select>
+  </form>
+</div>
+{% for r in rows %}
+<div class="card audit-row">
+  <div><div class="label">{{ r.gate.warehouse }}</div><div style="font-weight:800;font-style:italic;font-size:18px">{{ r.gate.name }}</div></div>
+  <div class="stats4">
+    <div class="stat"><span class="label">Loading time</span><b style="color:#10b981">{{ r.loading|hm }}</b></div>
+    <div class="stat"><span class="label">Wasted</span><b style="color:var(--red)">{{ r.wasted|hm }}</b></div>
+    <div class="stat"><span class="label">Openings</span><b>{{ r.openings }} <span class="muted" style="font-size:11px">({{ r.wasted_openings }} empty)</span></b></div>
+    <div class="stat"><span class="label">Waste ratio</span><b style="color:var(--amber)">{{ r.waste_ratio|pct }}</b></div>
+  </div>
+  <div>
+    <div class="bar">{% for i in r.intervals %}<i class="{% if i.waste %}waste{% endif %}" style="left:{{ i.left }}%;width:{{ i.width }}%"></i>{% endfor %}</div>
+    <div class="legend"><span><b style="background:#10b981"></b>door open + trailer</span><span><b style="background:var(--red)"></b>door open, no trailer</span></div>
+  </div>
+</div>
+{% empty %}<div class="card muted">No ramps configured.</div>
+{% endfor %}
+{% endblock %}

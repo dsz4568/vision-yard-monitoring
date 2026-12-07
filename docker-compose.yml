@@ -1,0 +1,62 @@
+x-backend: &backend
+  build: ./backend
+  environment:
+    DATABASE_URL: postgres://vision:vision@db:5432/vision
+    CELERY_BROKER_URL: redis://redis:6379/0
+    CELERY_TASK_ALWAYS_EAGER: "0"
+    DJANGO_DEBUG: "1"
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_started
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: vision
+      POSTGRES_USER: vision
+      POSTGRES_PASSWORD: vision
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vision"]
+      interval: 3s
+      retries: 20
+    volumes: [pgdata:/var/lib/postgresql/data]
+
+  redis:
+    image: redis:7-alpine
+
+  web:
+    <<: *backend
+    command: >
+      sh -c "python manage.py migrate --noinput &&
+             python manage.py seed_demo --tokens-file /shared/demo_tokens.json &&
+             gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3"
+    ports: ["8000:8000"]
+    volumes: [shared:/shared]
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/devices/')\""]
+      interval: 5s
+      retries: 30
+
+  worker:
+    <<: *backend
+    command: celery -A config worker -l info
+
+  beat:
+    <<: *backend
+    command: celery -A config beat -l info
+
+  simulator:
+    build: ./edge
+    command: ["vision_edge.simulator", "--api", "http://web:8000", "--tokens", "/shared/demo_tokens.json", "--trucks", "70"]
+    volumes: [shared:/shared]
+    depends_on:
+      web:
+        condition: service_healthy
+    restart: "no"
+
+volumes:
+  pgdata:
+  shared:

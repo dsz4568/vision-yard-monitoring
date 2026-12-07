@@ -1,0 +1,17 @@
+[project]
+name = "vision-edge"
+version = "0.3.0"
+description = "Edge software for Vision booths: plate voting, durable outbox, simulator, CV pipeline"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+cv = ["ultralytics>=8.3", "fast-alpr[onnx]>=0.3", "opencv-python-headless>=4.9"]
+dev = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+include = ["vision_edge*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
